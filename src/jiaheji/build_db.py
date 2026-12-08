@@ -94,7 +94,7 @@ def main():
             if not name:
                 continue
             dy = r.get("dy")
-            if not dy or not (1976 <= int(dy) <= 2025):
+            if not dy or not (1976 <= int(dy) <= 2026):
                 continue
             n = r.get("n") or 0
             tier = 1 if n >= 12000 else (2 if n >= 4000 else 3)
