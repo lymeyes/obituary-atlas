@@ -26,8 +26,8 @@ jiaheji/
 ├── scripts/            # dump 扫描(scan_tpl.py)、抽取、探针脚本
 ├── data/               # 真源数据（全部进 git，可离线重建全库）
 │   ├── seed385.json         # 手工核校种子（权威）
-│   ├── tpl_people.jsonl     # 全量扫描生卒索引（85,211 条命中 → 过滤后 49,042 人）
-│   ├── full_49k.jsonl.xz    # 30,128 人维基正文（xz 压缩，124.6 MB → 33.1 MB）
+│   ├── tpl_people.jsonl     # 全量扫描生卒索引（85,684 条命中 → 过滤后 50,133 人）
+│   ├── full_49k.jsonl.xz    # 31,225 人维基正文（xz 压缩，含 2026 全年）
 │   ├── SHA256SUMS           # 真源校验和
 │   ├── title_overrides.json # 维基标题别名映射
 │   └── excluded.txt         # 用户排除名单（只打标，不删除数据）
@@ -44,7 +44,7 @@ jiaheji/
 | 真源 | 体积 | 作用 |
 |---|---|---|
 | `data/tpl_people.jsonl` | 11.8 MB | 生卒索引（全部人物 + 日期，100% 结构化）|
-| `data/full_49k.jsonl.xz` | 33.1 MB | 30,128 人维基正文（4,170 万字）|
+| `data/full_49k.jsonl.xz` | 33 MB | 31,225 人维基正文（含 2026 全年 1,097 人）|
 | `data/seed385.json` | 0.13 MB | 386 人手工核校权威值 |
 
 数据库（162 MB）、静态站点（218 MB）、Obsidian 笔记（252 MB）**均不入库**——它们是纯派生数据，可由上面三个真源在 15 分钟内重建。完整步骤见 **[SOURCE-DATA.md](SOURCE-DATA.md)**。
@@ -60,7 +60,7 @@ python3 src/jiaheji/render_site.py
 
 ```bash
 python3 scripts/scan_tpl.py            # 1. 扫描维基 dump，从生卒模板抽取 (姓名, 生, 卒, 字数)
-python3 src/jiaheji/build_db.py        # 2. 全量入库（seed 权威覆盖 + 排除名单打标 + 1976–2025 过滤）
+python3 src/jiaheji/build_db.py        # 2. 全量入库（seed 权威覆盖 + 排除名单打标 + 1976–2026 过滤）
 python3 src/jiaheji/build_db.py merge  # 3. 合并 NUC 取回的正文（生平/死因/成就）
 python3 src/jiaheji/render_site.py     # 4. 渲染静态站点
 python3 src/jiaheji/render_notes.py    # 5. 渲染 Obsidian 笔记（可选）
@@ -93,7 +93,7 @@ python3 scripts/gen_obsidian_notes.py              # 全量导出（跳过已存
 python3 scripts/gen_obsidian_notes.py --overwrite  # 重写生成器自己的产物（精校笔记仍不碰）
 ```
 
-手工精校笔记靠正文里的固定标记识别，**永远不会被覆盖**，因此增量重跑与全量重跑都安全。当前导出规模：49,158 篇（其中 30,856 篇含维基全文，约 252 MB），适合只做本地/NAS 同步、不进 git。
+手工精校笔记靠正文里的固定标记识别，**永远不会被覆盖**，因此增量重跑与全量重跑都安全。当前导出规模：50,248 篇（其中 31,219 篇含维基全文），适合只做本地/NAS 同步、不进 git。
 
 字段口径：`category` 为维基分类里首个职业/身份类标签；籍贯类分类（「上海人」「東京市出身人物」）已剥离到 `origin`，奖项/家族/校友类则直接丢弃，避免污染「领域」分组。
 
@@ -151,8 +151,8 @@ python3 starmap/build_starmap.py           # 重建 Bookshelf/驾鹤集星图/da
 
 | 项 | 数量 |
 |---|---|
-| 全量索引（1976–2025 逝世） | **49,157** 人 |
-| 含完整维基生平 | **30,128** 人（约 4,170 万字）|
+| 全量索引（1976–2026 逝世） | **50,248** 人 |
+| 含完整维基生平 | **31,219** 人 |
 | 仅生卒日期 + 维基链接 | 18,912 人（维基本地库无独立词条）|
 | 手工精校种子 | 386 人 |
 | 分层（按正文字数） | T1 ≥1.2 万字 / T2 ≥4 千字 / T3 其余 |

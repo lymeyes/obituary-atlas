@@ -20,13 +20,13 @@
 
 | 文件 | 体积 | 行/条目 | SHA-256（前 16 位）|
 |---|---|---|---|
-| `data/tpl_people.jsonl` | 11.80 MB | 85,211 | `7337bf6d67c0b712` |
-| `data/full_49k.jsonl.xz` | 33.07 MB（解压 124.57 MB）| 30,128 | `1d1e608ea021353e` |
+| `data/tpl_people.jsonl` | 11.9 MB | 85,684 | `e793ce4442128da8` |
+| `data/full_49k.jsonl.xz` | 33 MB | 31,225 | `cab8b9237c3e31bd` |
 | `data/seed385.json` | 0.13 MB | 386 人 | `2fe9911a59725e77` |
 | `data/excluded.txt` | <1 KB | — | `e8bd58802703bef5` |
 | `data/title_overrides.json` | <1 KB | — | `6473a24685d1b0cc` |
 
-> `tpl_people.jsonl` 含 **85,211** 条全库命中，`build_db.py` 会按 `1976 <= 逝世年 <= 2025` 过滤出 **49,042** 人，再叠加种子与覆盖。
+> `tpl_people.jsonl` 含 **85,684** 条全库命中（含 2026 全年 1,097 人，经维基 API 模板校验），`build_db.py` 会按 `1976 <= 逝世年 <= 2026` 过滤出 **50,133** 人，再叠加种子与覆盖。
 
 ## 三、从零重建（15 分钟，无需联网）
 
@@ -55,18 +55,23 @@ python3 scripts/gen_obsidian_notes.py --out "/path/to/你的库/驾鹤集/名人
 
 | 指标 | 期望值 |
 |---|---|
-| `person` 表 | 49,157 行 |
-| `raw` 表（有正文）| 30,128 行 |
-| 正文总字数 | 约 4,170 万字 |
-| 站点详情页 | 49,157 个 |
-| 状态分布 | verified 386 / partial 29,859 / wiki_only 18,912 |
+| `person` 表 | 50,248 行 |
+| `raw` 表（有正文）| 31,219 行 |
+| 站点详情页 | 50,248 个 |
+| 状态分布 | verified 386 / partial 30,950 / wiki_only 18,912 |
 
 ## 四、唯一无法从本仓库恢复的东西
 
 `zhwiki.db`（4.9 GB，中文维基全库 FTS 索引）**不在本仓库**，也不在任何备份里。
 它是 L1/L2 的「母矿」。但**只要 L1+L2 在，就不需要它** —— 它只用于「重新扫描、扩充新数据」。
 
-若将来要增量更新（例如补 2026 年新逝者），需要重新从维基 dump 构建 `zhwiki.db`：
+**2026 增量更新（2026-12-08）**：补 2026 全年新逝者走**维基 API**，不依赖 dump：
+1. `Category:2026年逝世` 分页取全部成员（1,139 个，含 1,125 人物）
+2. `prop=revisions` 取 wikitext，解析 `{{bd}}` / `{{death date}}` 模板拿精确生卒
+3. `prop=extracts&exintro=1` 批量取正文引导段（全文 `exlimit` 被维基强制降为 1，引导段可批量 20）
+4. 结果 1,097 人（全年 12 个月，99% 精确年月日），并入真源
+
+若要从零重建 1976 年至今的母矿，才需要重新下载 dump：
 `https://dumps.wikimedia.org/zhwiki/latest/zhwiki-latest-pages-articles.xml.bz2`
 
 ## 五、数据口径说明
