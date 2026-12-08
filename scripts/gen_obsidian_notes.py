@@ -13,7 +13,7 @@ from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(ROOT, "data", "jiaheji.db")
-DEFAULT_OUT = os.path.expanduser("~/Obsidian/Noteshelf/我的书库/驾鹤集/名人逝世")
+DEFAULT_OUT = os.path.expanduser("~/Obsidian/Bookshelf/驾鹤集/名人逝世")
 # 生成器专属标记，用于 --overwrite 时识别「自己的产物」而不误伤精校笔记
 GENERATED_MARK = "obituary-atlas（本地离线镜像）"
 

@@ -33,7 +33,8 @@ jiaheji/
 │   └── excluded.txt         # 用户排除名单（只打标，不删除数据）
 ├── out/site/           # 渲染出的静态站点（由代码重建，见 .gitignore）
 ├── SOURCE-DATA.md      # 真源清单 + 从零重建手册（15 分钟）
-├── build.sh            # 一键重建
+├── rebuild.sh          # 唯一重建入口（四端全链路编排）
+├── build.sh            # 旧版（仅建库+站点，保留兼容）
 └── README.md
 ```
 
@@ -56,14 +57,30 @@ python3 src/jiaheji/build_db.py && python3 src/jiaheji/build_db.py merge
 python3 src/jiaheji/render_site.py
 ```
 
-## 构建流程
+## 构建流程（唯一入口：`rebuild.sh`）
+
+四个消费端（笔记 / 阅读器 / 星图 / 站点）由**同一份数据库**生成。统一用 `rebuild.sh` 编排，避免遗漏某端：
 
 ```bash
-python3 scripts/scan_tpl.py            # 1. 扫描维基 dump，从生卒模板抽取 (姓名, 生, 卒, 字数)
-python3 src/jiaheji/build_db.py        # 2. 全量入库（seed 权威覆盖 + 排除名单打标 + 1976–2026 过滤）
-python3 src/jiaheji/build_db.py merge  # 3. 合并 NUC 取回的正文（生平/死因/成就）
-python3 src/jiaheji/render_site.py     # 4. 渲染静态站点
-python3 src/jiaheji/render_notes.py    # 5. 渲染 Obsidian 笔记（可选）
+./rebuild.sh                 # 全链路：建库 → 合并正文 → 笔记 → 阅读器 → 星图 → 站点
+./rebuild.sh --push          # 全链路 + 推送 master / gh-pages
+./rebuild.sh --step notes    # 只重建单端（db|merge|notes|reader|star|site|push）
+./rebuild.sh --dry           # 只打印命令，不执行
+```
+
+路径集中在 `rebuild.sh` 顶部并**显式传参**给各脚本，不依赖其默认值——历史坑：`gen_obsidian_notes.py` 默认值曾指向不存在的 `Noteshelf/我的书库/...`，导致「跑完却没更新」。
+
+底层脚本（一般无需直接调用）：
+
+```bash
+python3 scripts/scan_tpl.py            # 从维基 dump 重新扫描生卒模板（仅在换 dump 时跑）
+python3 src/jiaheji/build_db.py        # 全量入库（1976–2026 过滤）
+python3 src/jiaheji/build_db.py merge  # 合并维基正文
+python3 scripts/gen_obsidian_notes.py --out ~/Obsidian/Bookshelf/驾鹤集/名人逝世
+python3 reader/build_jiahe.py          # 重建阅读器
+python3 starmap/build_starmap.py       # 重建星图
+python3 src/jiaheji/render_site.py     # 渲染静态站点
+python3 scripts/publish.py             # 发布 master + gh-pages
 ```
 
 ## 部署（GitHub Pages）
