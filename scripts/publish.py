@@ -15,6 +15,20 @@ from datetime import datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WT = "/tmp/jh-gh-worktree"
 SRC = os.path.join(ROOT, "out", "site")
+# HTTPS 走代理时可能 502，优先 SSH（无需改全局 insteadOf）
+PUSH_URL = "git@github.com:lymeyes/obituary-atlas.git"
+
+
+def push(branch_arg, cwd=ROOT):
+    """优先 SSH 推送，失败则回退 origin（兼容无 SSH key 的环境）"""
+    env = dict(os.environ, GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=no")
+    p = subprocess.run(["git", "push", PUSH_URL, branch_arg],
+                       cwd=cwd, capture_output=True, text=True, timeout=900, env=env)
+    if p.returncode == 0:
+        print(f"[OK] push {branch_arg} via SSH")
+        return
+    print(f"[--] SSH 推送失败，回退 origin：{p.stderr.strip()[:200]}")
+    run(["git", "push", "origin", branch_arg], cwd=cwd)
 
 
 def run(args, cwd=ROOT, check=True):
@@ -46,7 +60,7 @@ def main():
              "-m", f"data: rebuild {stamp}"])
     else:
         print("[--] master 无变更，跳过 commit")
-    run(["git", "push", "origin", "master"])
+    push("master")
 
     # 2) gh-pages: 独立 worktree + rsync
     print("=== gh-pages ===")
@@ -67,7 +81,7 @@ def main():
              "-m", f"site: publish {stamp}"], cwd=WT)
     else:
         print("[--] gh-pages 无变更，跳过 commit")
-    run(["git", "push", "origin", "HEAD:gh-pages"], cwd=WT)
+    push("HEAD:gh-pages", cwd=WT)
 
     # 3) 清理
     print("=== cleanup ===")
