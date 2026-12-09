@@ -4,7 +4,7 @@
 驾鹤集 · 离線人物数据库浏览器 —— 数据生成器
 
 输入：~/Obsidian/Bookshelf/驾鹤集/名人逝世/   （render_notes.py 产出的 md；去除非人物条目后约 48,970 人）
-输出：~/Obsidian/Bookshelf/阅读器-驾鹤集/     （index.html + app.js + style.css + data/*.js）
+输出：~/Obsidian/Bookshelf/驾鹤集/阅读器/     （index.html + app.js + style.css + data/*.js）
 本生成器随 obituary-atlas 仓库发布，位于仓库 reader/ 子目录。
 
 与诗词阅读器同一技术范式
@@ -263,7 +263,7 @@ def collect(src, limit=0):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=os.path.expanduser("~/Obsidian/Bookshelf/驾鹤集/名人逝世"))
-    ap.add_argument("--out", default=os.path.expanduser("~/Obsidian/Bookshelf/阅读器-驾鹤集"))
+    ap.add_argument("--out", default=os.path.expanduser("~/Obsidian/Bookshelf/驾鹤集/阅读器"))
     ap.add_argument("--shard", type=int, default=2000, help="每片人数")
     ap.add_argument("--assets", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "web"))
     ap.add_argument("--limit", type=int, default=0)

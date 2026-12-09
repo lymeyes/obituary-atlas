@@ -13,10 +13,12 @@ cd "$(dirname "$0")"
 ROOT="$(pwd)"
 
 # ===== 单一路径真源 =====
+# 2026-12-09 收敛：三端输出统一落到 Bookshelf/驾鹤集/ 一个目录
 DB="$ROOT/data/jiaheji.db"
-NOTES="$HOME/Obsidian/Bookshelf/驾鹤集/名人逝世"
-READER="$HOME/Obsidian/Bookshelf/阅读器-驾鹤集"
-STAR="$HOME/Obsidian/Bookshelf/驾鹤集星图/data"
+JH="$HOME/Obsidian/Bookshelf/驾鹤集"
+NOTES="$JH/名人逝世"
+READER="$JH/阅读器"
+STAR="$JH/星图/data"
 SITE="$ROOT/out/site"
 
 DRY=0; PUSH=0; STEP=""

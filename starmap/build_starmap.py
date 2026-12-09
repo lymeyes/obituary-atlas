@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""驾鹤集星图 · 数据生成器
+"""驾鹤集/星图 · 数据生成器
 
 从 jiaheji.db 生成纯前端可直接 <script src> 加载的 window.JHSTAR。
 
@@ -19,7 +19,7 @@
 
 用法
 ----
-    python3 starmap/build_starmap.py                       # 默认输出到 Bookshelf/驾鹤集星图/data/
+    python3 starmap/build_starmap.py                       # 默认输出到 Bookshelf/驾鹤集/星图/data/
     python3 starmap/build_starmap.py --out /tmp/star      # 指定输出目录
     python3 starmap/build_starmap.py --check              # 只打印统计，不写文件
 """
@@ -40,7 +40,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 GEO = HERE / "geo"
 DB = ROOT / "data" / "jiaheji.db"
-DEFAULT_OUT = Path.home() / "Obsidian" / "Bookshelf" / "驾鹤集星图" / "data"
+DEFAULT_OUT = Path.home() / "Obsidian" / "Bookshelf" / "驾鹤集/星图" / "data"
 
 LAND_JSON = GEO / "land-110m.json"          # 无国界陆地（绘制用）
 COUNTRIES_JSON = GEO / "countries-110m.json"  # 国家几何（仅算中心点，不绘制）

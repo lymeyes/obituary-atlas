@@ -15,7 +15,7 @@
 import json, os, re, sys, argparse, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA_DEFAULT = os.path.expanduser("~/Obsidian/Bookshelf/阅读器-驾鹤集/data")
+DATA_DEFAULT = os.path.expanduser("~/Obsidian/Bookshelf/驾鹤集/阅读器/data")
 
 # ---------- 判定规则（高置信度，宁可漏不可误杀） ----------
 

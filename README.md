@@ -118,7 +118,7 @@ python3 scripts/gen_obsidian_notes.py --overwrite  # 重写生成器自己的产
 
 除在线站点和 Obsidian 笔记外，仓库附带一个**零依赖离线浏览器**：双击 `index.html` 即可在浏览器打开，无需服务器、无需 python，专为「在 Obsidian 之外也能随手翻查」设计。
 
-- `reader/build_jiahe.py` —— 数据生成器。读取 `render_notes.py` 产出的 `名人逝世/*.md`，输出到 `~/Obsidian/Bookshelf/阅读器-驾鹤集/`（index.html + app.js + style.css + data/*.js，约 130 MB，**不入库**）。
+- `reader/build_jiahe.py` —— 数据生成器。读取 `render_notes.py` 产出的 `名人逝世/*.md`，输出到 `~/Obsidian/Bookshelf/驾鹤集/阅读器/`（index.html + app.js + style.css + data/*.js，约 130 MB，**不入库**）。
 - `reader/web/` —— 前端模板（三栏：名录 / 筛选 / 详情 + 年代图表视图 + 全文/标签检索）。
 - `reader/detect_nonperson.py` —— 非人物条目审计脚本（见下）。
 
@@ -137,7 +137,7 @@ python3 reader/detect_nonperson.py --emit-keep  # 同时生成应剔除的姓名
 
 这些已在 `data/excluded.txt` 中按姓名排除——仅给 `person.excluded` 打标记，**原始数据不删、可逆**（删掉名单行重跑即恢复）。阅读器构建时自动读取该名单过滤。后续补新年份数据时，先跑 `detect_nonperson.py` 审计，再人工确认后追加到 `excluded.txt`。
 
-> 注意：`detect_nonperson.py` 与 `build_jiahe.py` 读取的 `data/` 是**阅读器产物**（`~/Obsidian/Bookshelf/阅读器-驾鹤集/data`），不是仓库 `data/`。需先构建一次阅读器，审计才有数据可读。
+> 注意：`detect_nonperson.py` 与 `build_jiahe.py` 读取的 `data/` 是**阅读器产物**（`~/Obsidian/Bookshelf/驾鹤集/阅读器/data`），不是仓库 `data/`。需先构建一次阅读器，审计才有数据可读。
 
 ## 群星纪年（starmap/，2026-11-05 新增）
 
@@ -146,7 +146,7 @@ python3 reader/detect_nonperson.py --emit-keep  # 同时生成应剔除的姓名
 
 | 路径 | 作用 |
 |---|---|
-| `starmap/web/index.html` | 前端真源（CSS/JS 全内嵌）；运行副本在 `~/Obsidian/Bookshelf/驾鹤集星图/index.html` |
+| `starmap/web/index.html` | 前端真源（CSS/JS 全内嵌）；运行副本在 `~/Obsidian/Bookshelf/驾鹤集/星图/index.html` |
 | `starmap/build_starmap.py` | 从 `data/jiaheji.db` + `raw` 生成 `window.JHSTAR`（约 15MB，生成物不入库） |
 | `starmap/geo/` | Natural Earth 110m 陆地 + 177 国几何（公有领域；前者绘制海岸线，后者仅算国家中心点） |
 | `starmap/docs/时空可视化.md` | 工程复现说明、合规设计、CDP 验证数据 |
@@ -154,7 +154,7 @@ python3 reader/detect_nonperson.py --emit-keep  # 同时生成应剔除的姓名
 
 ```bash
 python3 starmap/build_starmap.py --check   # 统计：覆盖率 / 地区 / 年份
-python3 starmap/build_starmap.py           # 重建 Bookshelf/驾鹤集星图/data/starmap.js
+python3 starmap/build_starmap.py           # 重建 Bookshelf/驾鹤集/星图/data/starmap.js
 ```
 
 支持年 / 月 / 日三档时间轴、播放、领域与地区筛选、星点 hover 与详情、地址栏深链。

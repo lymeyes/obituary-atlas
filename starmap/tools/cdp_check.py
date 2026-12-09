@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""驾鹤集星图 · 真机（Chrome CDP）验证脚本
+"""驾鹤集/星图 · 真机（Chrome CDP）验证脚本
 
 零第三方依赖：用标准库手写最小 WebSocket 客户端连本机 Chrome 调试端口。
 既验 http:// 预览，也验 file:// 直开；桌面与手机视口各跑一轮。
@@ -9,7 +9,7 @@
 ----
     python3 starmap/tools/cdp_check.py \
         --url http://127.0.0.1:8899/index.html \
-        --file-url "file:///Users/.../驾鹤集星图/index.html" \
+        --file-url "file:///Users/.../驾鹤集/星图/index.html" \
         --shot /tmp/starmap.png
 """
 from __future__ import annotations
