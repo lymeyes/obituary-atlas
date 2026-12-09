@@ -161,9 +161,31 @@ def fetch_batch(items):
                 continue
             return [(it[0], "", f"err{e.code}") for it in items]
         except Exception as e:
+            # 网络中断（VPN 掉线等）：原地等待恢复后重试当前批，不浪费整批数据
             last_err = e
+            if isinstance(e, (urllib.error.URLError, TimeoutError, OSError)):
+                for w in range(20):  # 最多等约 5 分钟
+                    time.sleep(15)
+                    if probe_network():
+                        break
+                else:
+                    return [(it[0], "", "fail:" + type(last_err).__name__) for it in items]
+                continue
             time.sleep(min(90, (2 ** attempt) * 3) + random.uniform(0, 2))
     return [(it[0], "", "fail:" + type(last_err).__name__) for it in items]
+
+
+def probe_network() -> bool:
+    """轻量探测维基 API 是否可达。"""
+    try:
+        req = urllib.request.Request(
+            API + "?" + urllib.parse.urlencode({"action": "query", "format": "json", "meta": "siteinfo"}),
+            headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            json.load(r)
+        return True
+    except Exception:
+        return False
 
 
 def main():
