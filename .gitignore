@@ -26,3 +26,7 @@ venv/
 
 # 星图联网补全的原始批次缓存（可用 fetch_wikidata.py 重新查；汇总真源 wd_regions.json 保留）
 starmap/data/wdcache/
+
+# 驾鹤集联网补全批次缓存（可用脚本重抓；汇总真源 en_bio.json / wikidata_extra.json 保留）
+data/en_bio_cache/
+data/wd_enrich_cache/
