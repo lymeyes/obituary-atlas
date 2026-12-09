@@ -34,10 +34,46 @@ STOP_RE = re.compile(
 HEAD_CLEAN = re.compile(r"^[　\s]*([^#\n]{2,16})[　\s]*$")
 SENT_END = re.compile(r"[。！？；：，、,.!?;:]$")
 
+# 正文开头的图片/模板残渣：wikitext 的 [[File:...|thumb|说明]] 转文本后
+# 会留下 "## thumb"、"## 缩略图|230px|幼年时期" 这类假小标题。
+ARTIFACT_HEAD = re.compile(
+    r"^(thumb|thumbnail|缩略图|缩圖|frame|frameless|border|upright|none|"
+    r"right|left|center|右|左|居中|\d+px|thumb\s*[|｜]|[|｜]|\{\{|-\{H)", re.I)
 
-def to_md_bio(text: str) -> tuple[str, int]:
+# 同一批残渣在未加 "## " 时是无前缀的裸行，形如 "thumb"、"缩略图|230px|幼年时期"
+ARTIFACT_BARE = re.compile(
+    r"^(thumb|thumbnail|缩略图|缩圖|frame|frameless|border|upright|none|"
+    r"right|left|center|右|左|居中|\d+px)(\s*[|｜].*)?$"
+    r"|^-\{H.*|^[|｜].*=.*|^[|｜]?\}.*|^__FORCETOC__$|^alt=.*|^Code snippet$", re.I)
+
+
+def strip_lead(text: str, name: str = "") -> str:
+    """删掉正文最前面连续的图片/模板/列表残渣行（真文章一定先有导语段）。"""
+    lines = text.replace("\r", "").split("\n")
+    i = 0
+    while i < len(lines) and i < 12:
+        s = lines[i].strip()
+        if not s:
+            i += 1
+            continue
+        m = re.match(r"^#{2,4}\s*(.*)$", s)
+        if m:
+            body = m.group(1).strip()
+            if not body or ARTIFACT_HEAD.match(body) or (name and body.startswith(name[:4])):
+                i += 1
+                continue
+        elif (s.startswith("+ ") or s.startswith("- ")
+              or ARTIFACT_BARE.match(s) or s.startswith("{{")):
+            i += 1
+            continue
+        break
+    return "\n".join(lines[i:]).strip()
+
+
+def to_md_bio(text: str, name: str = "") -> tuple[str, int]:
     if not text:
         return "", 0
+    text = strip_lead(text, name)
     text = STOP_RE.split(text.replace("\r", ""))[0].strip()
     text = re.sub(r"\n{3,}", "\n\n", text)
     out, nhead = [], 0
@@ -47,7 +83,8 @@ def to_md_bio(text: str) -> tuple[str, int]:
             out.append(""); continue
         if re.match(r"^#{2,4}\s", s):
             out.append(s); nhead += 1; continue
-        if len(s) <= 16 and not SENT_END.search(s) and HEAD_CLEAN.match(s):
+        if (len(s) <= 16 and not SENT_END.search(s) and HEAD_CLEAN.match(s)
+                and not s.endswith(("（", "(", "｜", "|"))):
             out.append("## " + s); nhead += 1
         else:
             out.append(s)
@@ -102,8 +139,9 @@ def main():
         if args.dry:
             db_done += 1
             continue
+        clean_txt = strip_lead(txt, nm)
         con.execute("UPDATE raw SET zh_text=?,char_count=?,fetched_at=? WHERE person_id=?",
-                    (txt, len(txt), now, row[0]))
+                    (clean_txt, len(clean_txt), now, row[0]))
         changed_db += 1
     if not args.dry:
         con.commit()
@@ -124,7 +162,7 @@ def main():
             txt = clean.get(names[gi])
             if not txt:
                 continue
-            bio, nh = to_md_bio(txt)
+            bio, nh = to_md_bio(txt, names[gi])
             if not bio or bio == rec.get("bio"):
                 continue
             if args.min_gain and len(bio) - len(rec.get("bio", "")) < args.min_gain:
