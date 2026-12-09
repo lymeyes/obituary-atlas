@@ -30,3 +30,7 @@ starmap/data/wdcache/
 # 驾鹤集联网补全批次缓存（可用脚本重抓；汇总真源 en_bio.json / wikidata_extra.json 保留）
 data/en_bio_cache/
 data/wd_enrich_cache/
+
+# 全量正文重建备份（本地回滚用，不入库）
+data/bak_fulltext_*/
+data/*.bak-*
