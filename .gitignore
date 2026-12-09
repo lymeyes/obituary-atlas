@@ -33,6 +33,7 @@ data/wd_enrich_cache/
 
 # 全量正文重建备份（本地回滚用，不入库）
 data/bak_fulltext_*/
+data/bak_zhclean_*/
 data/*.bak-*
 
 # 全量中文重抓缓存（断点续跑，可重抓，不入库）
